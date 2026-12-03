@@ -29,6 +29,11 @@ class MediaDesignSystem {
   static const Color videoAccentSoft = Color(0xFFE0F2FE);
   static const Color videoAccentBorder = Color(0xFFBAE6FD);
 
+  // Accent khusus Open-Source Maps (Emerald)
+  static const Color mapAccent = Color(0xFF059669);
+  static const Color mapAccentSoft = Color(0xFFECFDF5);
+  static const Color mapAccentBorder = Color(0xFFA7F3D0);
+
   // Cinema Viewport (khusus layar video agar kontras maksimal)
   static const Color cinemaCanvas = Color(0xFF090D16);
   static const Color cinemaOverlay = Color(0xB3090D16);
@@ -130,5 +135,15 @@ class MediaDesignSystem {
       return '$hh:$mm:$ss';
     }
     return '$mm:$ss';
+  }
+
+  /// Format jarak dari meter ke tampilan bersih (contoh: 450 m / 2.4 km)
+  static String formatDistance(double meters) {
+    if (meters < 0) return '0 m';
+    if (meters < 1000) {
+      return '${meters.round()} m';
+    }
+    final km = meters / 1000.0;
+    return '${km.toStringAsFixed(km >= 100 ? 0 : 1)} km';
   }
 }

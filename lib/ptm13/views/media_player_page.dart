@@ -1,5 +1,5 @@
 // File: lib/ptm13/views/media_player_page.dart
-// Halaman utama Pertemuan 13: Media Audio & Video Player (Clean Design System + MVVM)
+// Halaman khusus Media Player Audio & Video (Clean Design System + MVVM) pada Pertemuan 13
 
 import 'package:flutter/material.dart';
 import '../models/media_item_model.dart';
@@ -11,11 +11,13 @@ import 'audio_player_tab.dart';
 import 'video_player_tab.dart';
 
 class MediaPlayerPage extends StatefulWidget {
+  final int initialTabIndex;
   final AudioPlayerViewModel? audioViewModel;
   final VideoPlayerViewModel? videoViewModel;
 
   const MediaPlayerPage({
     super.key,
+    this.initialTabIndex = 0,
     this.audioViewModel,
     this.videoViewModel,
   });
@@ -30,12 +32,13 @@ class _MediaPlayerPageState extends State<MediaPlayerPage> {
   late final bool _ownsAudioViewModel;
   late final bool _ownsVideoViewModel;
 
-  int _activeTabIndex = 0; // 0 = Audio, 1 = Video
+  late int _activeTabIndex; // 0 = Audio, 1 = Video
 
   @override
   void initState() {
     super.initState();
 
+    _activeTabIndex = widget.initialTabIndex.clamp(0, 1);
     _ownsAudioViewModel = widget.audioViewModel == null;
     _ownsVideoViewModel = widget.videoViewModel == null;
 
@@ -142,12 +145,15 @@ class _MediaPlayerPageState extends State<MediaPlayerPage> {
         ),
         title: Row(
           children: [
-            const Text(
-              'Media Player',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-                color: MediaDesignSystem.inkPrimary,
+            const Flexible(
+              child: Text(
+                'Media Player',
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: MediaDesignSystem.inkPrimary,
+                ),
               ),
             ),
             const SizedBox(width: 8),
@@ -185,7 +191,7 @@ class _MediaPlayerPageState extends State<MediaPlayerPage> {
       ),
       body: Column(
         children: [
-          // Clean Segmented Switcher (Audio Player / Video Player)
+          // Clean 2-Tab Segmented Switcher (Audio Player | Video Player)
           Container(
             color: MediaDesignSystem.surface,
             padding: const EdgeInsets.fromLTRB(
@@ -228,7 +234,7 @@ class _MediaPlayerPageState extends State<MediaPlayerPage> {
           ),
           const Divider(height: 1, color: MediaDesignSystem.border),
 
-          // Konten Tab dengan IndexedStack agar state kedua player terjaga
+          // Konten Tab dengan IndexedStack agar state Audio & Video terjaga
           Expanded(
             child: IndexedStack(
               index: _activeTabIndex,
@@ -268,7 +274,7 @@ class _SegmentItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(MediaDesignSystem.radiusSm + 2),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(MediaDesignSystem.radiusSm + 2),
             border: isSelected
@@ -286,14 +292,17 @@ class _SegmentItem extends StatelessWidget {
                     : MediaDesignSystem.inkSecondary,
               ),
               const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected
-                      ? accentColor
-                      : MediaDesignSystem.inkSecondary,
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                    color: isSelected
+                        ? accentColor
+                        : MediaDesignSystem.inkSecondary,
+                  ),
                 ),
               ),
             ],
