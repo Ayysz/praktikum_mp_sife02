@@ -11,6 +11,7 @@ import 'package:praktikum_mp_04sife02_ammar/ptm9/todo_user_page.dart';
 import 'package:praktikum_mp_04sife02_ammar/ptm10/native_sensor_page.dart';
 import 'package:praktikum_mp_04sife02_ammar/ptm11/views/search_mahasiswa_page.dart';
 import 'package:praktikum_mp_04sife02_ammar/ptm12/views/search_option_menu_page.dart';
+import 'package:praktikum_mp_04sife02_ammar/ptm13/views/media_player_page.dart';
 
 class Materi extends StatelessWidget {
   const Materi({super.key});
@@ -150,6 +151,13 @@ class Materi extends StatelessWidget {
         "icon": Icons.menu_open,
         "subItems": [
           {'title': 'Katalog Produk & Option Menu', 'page': const SearchOptionMenuPage(), 'icon': Icons.manage_search},
+        ]
+      },
+      {
+        "title": "Pertemuan 13 - Media Audio & Video Player",
+        "icon": Icons.perm_media_rounded,
+        "subItems": [
+          {'title': 'Audio & Video Player (MVVM)', 'page': const MediaPlayerPage(), 'icon': Icons.play_circle_outline_rounded},
         ]
       },
     ];
