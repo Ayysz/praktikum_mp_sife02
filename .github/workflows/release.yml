@@ -1,4 +1,4 @@
-name: Release APK
+name: Release Android (APK & AAB)
 
 on:
   push:
@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Tag release (contoh: v1.0.11)'
+        description: 'Tag release (contoh: v1.1.0)'
         required: false
-        default: 'v1.0.11'
+        default: 'v1.1.0'
 
 permissions:
   contents: write
@@ -34,40 +34,84 @@ jobs:
           flutter-version: '3.47.5'
           cache: true
 
+      - name: Configure Android release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ] || [ -z "$KEY_ALIAS" ]; then
+            echo "::error::Secrets signing Android (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_PASSWORD, KEY_ALIAS) belum lengkap."
+            exit 1
+          fi
+
+          KEYSTORE_PATH="${GITHUB_WORKSPACE}/android/upload-keystore.jks"
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$KEYSTORE_PATH"
+
+          {
+            printf 'storePassword=%s\n' "$KEYSTORE_PASSWORD"
+            printf 'keyPassword=%s\n' "$KEY_PASSWORD"
+            printf 'keyAlias=%s\n' "$KEY_ALIAS"
+            printf 'storeFile=%s\n' "$KEYSTORE_PATH"
+          } > android/key.properties
+
+      - name: Resolve release version
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            TAG_NAME="${{ github.ref_name }}"
+          else
+            TAG_NAME="${{ inputs.tag_name || 'v1.1.0' }}"
+          fi
+          BUILD_NAME="${TAG_NAME#v}"
+          echo "RELEASE_TAG=${TAG_NAME}" >> "$GITHUB_ENV"
+          echo "BUILD_NAME=${BUILD_NAME}" >> "$GITHUB_ENV"
+          echo "BUILD_NUMBER=${GITHUB_RUN_NUMBER}" >> "$GITHUB_ENV"
+
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build release APK
+      - name: Build signed release APK
         run: |
-          if [ "${{ github.ref_type }}" = "tag" ]; then
-            TAG_NAME="${{ github.ref_name }}"
-          else
-            TAG_NAME="${{ inputs.tag_name || 'v1.0.11' }}"
-          fi
-          BUILD_NAME="${TAG_NAME#v}"
-          flutter build apk --release --build-name="$BUILD_NAME" --build-number="${GITHUB_RUN_NUMBER}"
+          flutter build apk --release \
+            --obfuscate \
+            --split-debug-info=build/app/outputs/symbols \
+            --build-name="${BUILD_NAME}" \
+            --build-number="${BUILD_NUMBER}"
 
-      - name: Rename APK
+      - name: Build signed release App Bundle (AAB)
         run: |
-          if [ "${{ github.ref_type }}" = "tag" ]; then
-            TAG_NAME="${{ github.ref_name }}"
-          else
-            TAG_NAME="${{ inputs.tag_name || 'v1.0.11' }}"
-          fi
-          mv build/app/outputs/flutter-apk/app-release.apk "praktikum_mp_04sife02_ammar-${TAG_NAME}.apk"
-          echo "RELEASE_TAG=${TAG_NAME}" >> $GITHUB_ENV
+          flutter build appbundle --release \
+            --obfuscate \
+            --split-debug-info=build/app/outputs/symbols \
+            --build-name="${BUILD_NAME}" \
+            --build-number="${BUILD_NUMBER}"
+
+      - name: Rename release outputs
+        run: |
+          mv build/app/outputs/flutter-apk/app-release.apk "praktikum_mp_04sife02_ammar-${RELEASE_TAG}.apk"
+          mv build/app/outputs/bundle/release/app-release.aab "praktikum_mp_04sife02_ammar-${RELEASE_TAG}.aab"
+
+      - name: Clean up temporary keystore files
+        if: always()
+        run: |
+          rm -f android/key.properties android/upload-keystore.jks
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           name: Release ${{ env.RELEASE_TAG }}
-          files: praktikum_mp_04sife02_ammar-*.apk
+          files: |
+            praktikum_mp_04sife02_ammar-*.apk
+            praktikum_mp_04sife02_ammar-*.aab
           generate_release_notes: true
 
-      - name: Upload APK artifact
+      - name: Upload APK and AAB artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: praktikum_mp_04sife02_ammar-apk
-          path: praktikum_mp_04sife02_ammar-*.apk
+          name: praktikum_mp_04sife02_ammar-${{ env.RELEASE_TAG }}-android
+          path: |
+            praktikum_mp_04sife02_ammar-*.apk
+            praktikum_mp_04sife02_ammar-*.aab
           retention-days: 7

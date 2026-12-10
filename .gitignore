@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Release signing secrets (jangan pernah commit ke repository publik)
+android/key.properties
+**/*.jks
+**/*.keystore

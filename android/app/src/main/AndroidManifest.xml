@@ -10,7 +10,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <application
-        android:label="praktikum_mp_04sife02_ammar"
+        android:label="praktikum mp 04sife002 ammar"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
